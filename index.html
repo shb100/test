@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#a9bcc4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Happy New Year">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500,100&display=swap" rel="stylesheet">
+<title>Happy New Year</title>
+<meta name="claude:search" content="A New Year e-card laid out for laptop and desktop browsers. A sealed envelope opens on a paper background, the card slides out, and the viewer clicks arrows or drags to move through the cards, with a floating bar showing who sent it. The last card takes a code and opens a personal note as a centred letter.">
+<style>
+  :root{
+    --bg:#d9d4ca; --paper:#f7f4ed; --shade:#ece7dd; --lining:#9aa0a8;
+    --ink:#262626; --btn:#2f2f2f;
+    --cw:290px; --ch:406px; --k:1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#141414;overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+  body{display:flex;align-items:center;justify-content:center}
+  /* on phones, match the page colour to the card's blue so Safari tints its bars to blend in */
+  @media (max-width:699.98px){html,body{background:#a9bcc4}}
+
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+
+  #stage{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:var(--bg);
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  /* phone first: full screen on a phone; anything wider shows a phone-shaped frame */
+
+  #bgimg{position:absolute;inset:0;background-size:cover;background-position:center}
+  #grain{position:absolute;inset:0;pointer-events:none;opacity:.55;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .32 0 0 0 0 .28 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  /* ---------- Envelope ---------- */
+  #env{position:absolute;z-index:1;will-change:transform;filter:drop-shadow(0 8px 14px rgba(0,0,0,.14))}
+  #env img{position:absolute;left:0;width:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+  .env-back{top:0;height:100%;z-index:1}
+  .env-front{top:0;height:100%;z-index:4}
+  .env-flap{position:absolute;left:0;top:0;width:100%;height:61.76%;transform-origin:50% 0;transform-style:preserve-3d;
+    transform:perspective(1100px) rotateX(0deg);z-index:6}
+  .env-flap .face{position:absolute;left:0;top:0;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .env-flap .front{height:100%}
+  .env-flap .front img{top:0;height:100%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.16))}
+  /* inside of the flap (lining side) — shows once it has swung up; sized to the open-flap artwork */
+  .env-flap .back{top:-1.7%;height:92.76%;transform:rotateX(180deg)}   /* shifted so its bottom rows overlap the body: no seam */
+  .env-flap .back img{top:0;height:100%}
+  .seal{position:absolute;left:50%;top:100%;width:42px;height:42px;margin:-30px 0 0 -21px;border-radius:50%;
+    background:#fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18);
+    font-size:18px;font-weight:700;color:#444;overflow:hidden}
+  /* ---------- champagne gold foil (colour from Sarah's swatch, #dfd1b3) ---------- */
+  :root{--gold:linear-gradient(135deg,#f1e7d0 0%,#cdbb93 34%,#e3d5b8 62%,#b9a47b 100%);
+        --gold-deep:linear-gradient(135deg,#d9c8a2 0%,#a98f5e 38%,#c8b385 64%,#8f774b 100%)}
+  .foil{position:relative;display:block;overflow:hidden;background:var(--gold)}
+  .foil::after{content:"";position:absolute;inset:-50%;
+    background:linear-gradient(135deg,transparent 32%,rgba(255,252,240,.6) 44%,rgba(255,254,248,.95) 50%,rgba(255,252,240,.6) 56%,transparent 68%);
+    animation:shimmer 3s cubic-bezier(.45,.05,.55,.95) infinite}
+  @keyframes shimmer{0%,35%{transform:translate(-42%,-42%)}100%{transform:translate(42%,42%)}}
+  .foil.star{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5C12.7 7.6 16.4 11.3 22.5 12 16.4 12.7 12.7 16.4 12 22.5 11.3 16.4 7.6 12.7 1.5 12 7.6 11.3 11.3 7.6 12 1.5Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5C12.7 7.6 16.4 11.3 22.5 12 16.4 12.7 12.7 16.4 12 22.5 11.3 16.4 7.6 12.7 1.5 12 7.6 11.3 11.3 7.6 12 1.5Z'/%3E%3C/svg%3E") center/contain no-repeat}
+  .foil.lock-ico{background:var(--gold-deep);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat}
+  .seal .star{width:24px;height:24px;background:linear-gradient(135deg,#f3d88a 0%,#c9973a 35%,#e8c25f 65%,#9c6f22 100%)}
+  #burst{position:absolute;inset:0;z-index:35;pointer-events:none;overflow:hidden}
+  #burst > span{position:absolute;left:0;top:0;filter:drop-shadow(0 1px 1.5px rgba(105,80,35,.45))}
+  #burst .foil{width:100%;height:100%;background:linear-gradient(135deg,#f3d88a 0%,#c9973a 35%,#e8c25f 65%,#9c6f22 100%)}   /* same warm gold as the seal */
+  #burst .dot{border-radius:50%}
+  @media (prefers-reduced-motion:reduce){.foil::after{animation:none;opacity:0}}
+  .seal img{position:static!important;width:100%;height:100%;object-fit:cover}
+  .env-clip{position:absolute;left:0;right:0;bottom:2%;top:-400%;overflow:hidden;z-index:3}
+
+  /* ---------- Cards ---------- */
+  .card{position:absolute;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw) * .036);overflow:hidden;
+    box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .msg{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--cw) * .06);
+    padding:0 12%;font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;color:#2f2f2f;text-align:left}
+  .msg h2{font-size:calc(var(--cw) * .085);line-height:1.18;font-weight:700;letter-spacing:-.01em}
+  .msg p{font-size:calc(var(--cw) * .056);line-height:1.45;font-weight:400;color:#555}
+  .ph{position:absolute;inset:14px;border:1.5px dashed rgba(0,0,0,.22);border-radius:4px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px}
+  .ph b{font-size:30px;letter-spacing:.06em;font-weight:800;opacity:.75}
+  .ph span{font-size:13px;opacity:.55;line-height:1.35}
+  #hero{z-index:3;transform-origin:50% 50%;will-change:transform}
+
+  #track{position:absolute;inset:0;z-index:3;visibility:hidden}
+  .slide{position:absolute;width:var(--cw);height:var(--ch)}
+  .slide > .card{left:0;top:0}
+  .slide{transform-origin:50% 50%;will-change:transform}   /* each card moves on its own layer: no ghosting in iOS Safari */
+  .lock-front input{-webkit-user-select:text;user-select:text}   /* iOS won't let you type in a field that inherits user-select:none */
+
+  .gift{position:absolute;inset:0;perspective:1200px}
+  .gift .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+  .gift.flipped .flip{transform:rotateY(180deg)}
+  .gift .side{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:#fff;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+  .gift .g-art{position:absolute;left:0;right:0;top:0;bottom:23%;background:#f3f3f2;display:grid;place-items:center}
+  .gift .g-art img{width:100%;height:100%;object-fit:cover}
+  .gift .g-art .chip{width:78%;aspect-ratio:1.67;border-radius:12px;background:#333;color:#fff;
+    display:grid;place-items:center;font-weight:800;letter-spacing:.08em;font-size:14px;opacity:.9}
+  .gift .g-cap{position:absolute;left:0;right:0;bottom:0;height:23%;padding:0 16px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .gift .g-kicker{font-size:12px;color:#999}
+  .gift .g-row{display:flex;justify-content:space-between;align-items:baseline;font-size:21px;font-weight:700}
+  .gift .back{transform:rotateY(180deg);display:grid;place-items:center;padding:24px;text-align:center}
+  .gift .back .ph{inset:14px}
+
+  /* ---------- UI ---------- */
+  .ui{position:absolute;z-index:10}
+  .circle{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .circle svg{width:22px;height:22px}
+  .circle:active{transform:scale(.94)}
+
+  #hint{left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;pointer-events:none}
+  #hint .chev{width:18px;height:18px;animation:bob 1.4s ease-in-out infinite}
+  #hint .pill{background:rgba(255,255,255,.9);padding:9px 18px;border-radius:999px;font-weight:700;font-size:15px;
+    box-shadow:0 2px 10px rgba(0,0,0,.1);display:flex;align-items:center;gap:6px}
+  @media (prefers-reduced-motion:reduce){#hint .chev{animation:none}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+  #counter{left:50%;transform:translateX(-50%);background:#fff;border-radius:999px;height:23px;line-height:23px;padding:0 11px;font-size:12.5px;
+    box-shadow:0 1px 6px rgba(0,0,0,.12);opacity:0}
+
+  /* bottom sheet: layout measured from the Givingli "Design By" screen */
+  #sheet{left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;display:flex;flex-direction:column;
+    height:calc(196px * var(--k) + max(0px, env(safe-area-inset-bottom) - 16px));
+    padding:calc(31px * var(--k)) calc(19px * var(--k)) max(calc(40px * var(--k)), calc(24px + env(safe-area-inset-bottom)));transform:translateY(calc(100% + 48px));
+    box-shadow:0 -4px 24px rgba(0,0,0,.08)}
+  #counter{display:none}
+  .dots{position:absolute;top:-24px;left:0;right:0;display:flex;justify-content:center;gap:7px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 2px rgba(0,0,0,.12)}
+  .dots i.on{background:#fff}
+  .panel-wrap{position:relative;flex:1}
+  .panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:calc(12px * var(--k));
+    }
+  #panelCard{justify-content:flex-start}
+  #panelCard .btn{margin-top:auto}
+  .panel.hidden{visibility:hidden;pointer-events:none}
+  .sender small{display:block;font-size:calc(13.5px * var(--k));color:#8a8a8a;margin-bottom:3px}
+  .sender b{display:block;font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:500;font-size:calc(25px * var(--k));
+    line-height:1.15;letter-spacing:-.01em;color:#2b2b2b;font-variation-settings:"SOFT" 100,"WONK" 0}
+  .btn{height:calc(44px * var(--k));border-radius:999px;font-size:calc(15.5px * var(--k));font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+  .btn.dark{background:var(--btn);color:#fff}
+  .btn.light{background:#fff;color:#333;border:1.5px solid #e6e6e6}
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:20px;height:20px}
+
+  /* ---------- locked note (slide 3) ---------- */
+  .lock .side{border-radius:calc(var(--cw) * .036);background:#fff}
+  .lock-front{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+    padding:0 11%;gap:10px;font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;color:#2f2f2f}
+  .lock-front .lock-ico{width:34px;height:34px;margin-bottom:4px}
+  .lock-front h3{font-size:calc(var(--cw) * .085);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+  .lock-front p{font-size:calc(14px * var(--k));color:#666}
+  .lock-front input{margin-top:10px;width:100%;height:46px;border-radius:12px;border:1.5px solid transparent;background:#f2f2f2;
+    font:16px "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;color:#2f2f2f;outline:none}
+  .lock-front input:focus{border-color:#2f2f2f;background:#fff}
+  .lock-front input::placeholder{color:#8a8a8a}
+  .lock-err{min-height:18px;font-size:13px;color:#b0483a}
+  .lock-back{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;
+    font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;color:#2f2f2f}
+  .gift .lock-back{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 10%}
+  .lock-back small,.letter-cover small{font-size:14px;color:#777}
+  .lock-back b,.letter-cover b{font-size:calc(var(--cw) * .1);font-weight:700;letter-spacing:-.01em}
+  @keyframes shake{0%,100%{translate:0}20%{translate:-10px}40%{translate:9px}60%{translate:-6px}80%{translate:4px}}
+  .shake{animation:shake .45s ease}
+
+  #letter{inset:auto;z-index:30;background:#fff;overflow:hidden;display:none;
+    font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;color:#2f2f2f}
+  .letter-cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+  .letter-scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;opacity:0}
+  #letter article{max-width:560px;margin:0 auto;padding:max(84px, calc(env(safe-area-inset-top) + 64px)) 28px max(40px, calc(env(safe-area-inset-bottom) + 28px))}
+  #letter .to{font-size:14px;color:#777;margin-bottom:10px}
+  #letter h1{font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.015em;margin-bottom:22px}
+  #letter p{font-size:17px;line-height:1.6;color:#444;margin-bottom:16px}
+  #letter .signoff{white-space:pre-line;margin-top:26px;color:#2f2f2f}
+  #letter .btn{margin-top:36px}
+  #letterClose{position:absolute;top:max(16px, calc(env(safe-area-inset-top) + 8px));right:16px;z-index:2;opacity:0;width:44px;height:44px}
+
+  #toast{left:50%;top:50%;transform:translate(-50%,-50%) scale(.95);background:rgba(30,30,30,.92);color:#fff;
+    padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:all .2s;max-width:80%;text-align:center;z-index:20}
+  #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+  /* ---------- web edition ---------- */
+  html,body{background:#a9bcc4}
+  #scrim{z-index:29;inset:0;background:rgba(28,36,42,.34);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;opacity:0}
+  .nav{opacity:0;pointer-events:none;transition:opacity .25s}
+  .nav.show{opacity:1;pointer-events:auto}
+  .nav.show.off{opacity:0;pointer-events:none}
+  .nav .circle{width:52px;height:52px;box-shadow:0 4px 16px rgba(30,40,50,.16)}
+  .nav .circle:hover{transform:scale(1.06)}
+  @media (min-width:700px){
+    /* the bottom sheet becomes a floating bar: sender on the left, buttons on the right */
+    #sheet{left:0;right:0;margin:0 auto;bottom:32px;width:min(600px,calc(100% - 48px));height:auto;border-radius:24px;
+      padding:14px 14px 14px 28px;box-shadow:0 12px 40px rgba(30,40,50,.18);transform:translateY(calc(100% + 96px))}
+    #sheet .dots{top:-28px}
+    .panel-wrap{flex:none;height:56px}
+    .panel{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+    #panelCard{justify-content:space-between}
+    #panelCard .btn{margin-top:0}
+    #panelLock{justify-content:flex-end}
+    #panelLock .btn.light{order:-1}
+    .sender small{font-size:12.5px;margin-bottom:2px}
+    .sender b{font-size:22px}
+    #sheet .btn{width:auto;padding:0 28px;height:46px;font-size:15px}
+    .btn:hover{filter:brightness(1.12)}
+    #env{cursor:pointer}
+    #stage.open{cursor:grab}
+    #stage.open.dragging{cursor:grabbing}
+    #letter{box-shadow:0 30px 80px rgba(20,28,34,.35)}
+  }
+  /* phones: the page is a little taller than the screen, so the swipe up that opens the envelope is a real scroll,
+     and Safari tucks its address bar and toolbar away like it does on any scrolled website */
+  @media (max-width:699.98px) and (hover:none){
+    html{height:auto;overflow:visible}
+    body{display:block;height:calc(100lvh + 240px);overflow:visible}
+    #stage{position:fixed;left:0;top:0;width:100%;height:100lvh}
+    #stage.scrollopen{touch-action:pan-y}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgimg"></div>
+  <div id="grain"></div>
+  <!-- envelope + hero get built by JS -->
+  <div id="track"></div>
+
+  <div class="ui" id="hint">
+    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+    <div class="pill">swipe up</div>
+  </div>
+
+  <div class="ui" id="counter">1 of 3</div>
+
+  <div class="ui" id="sheet">
+    <div class="dots" id="dots"></div>
+    <div class="panel-wrap">
+      <div class="panel" id="panelCard">
+        <div class="sender"><small>Sent From</small><b id="fromName"></b></div>
+        <button class="btn dark" data-act="replay">Replay</button>
+      </div>
+      <div class="panel hidden" id="panelLock">
+        <button class="btn dark" id="unlockBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span>Unlock</span>
+        </button>
+        <button class="btn light" data-act="replay">Replay</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ui nav" id="prev"><button class="circle" aria-label="Previous card">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+  <div class="ui nav" id="next"><button class="circle" aria-label="Next card">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  <div class="ui" id="scrim"></div>
+  <div class="ui" id="letter">
+    <div class="letter-cover"><small>A note for</small><b id="coverName"></b></div>
+    <button class="circle" id="letterClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="letter-scroll"><article id="letterBody"></article></div>
+  </div>
+
+  <div class="ui" id="toast"></div>
+</div>
+
+<script src="messages.js"></script>
+<script>
+/* =====================================================================
+   CONFIG — swap in your own designs here.
+   Card images: 5:7 portrait (e.g. 1000×1400 px). Use a URL or data URI.
+   ===================================================================== */
+const CONFIG = {
+  from:   { name: "Sarah Bernstein" },
+  background: { color: "#a9bcc4", image: "img/background.jpg" },
+  envelope:   { paper: "#f7f4ed", shade: "#ebe6dc", lining: "#9aa0a8", sealText: "✦", sealImage: null },
+  slides: [
+    { type: "card", label: "CARD 1", note: "Front of the card<br>5 : 7 portrait", bg: "#fff", image: "img/card-1-v4.jpg" },
+    { type: "card", bg: "#fff",   // same white as the bottom sheet
+      title: "I'm back again with another year of New Year's messages.",
+      text: "If you're getting this, it's because this past year I thought you were pretty cool!" },
+    { type: "unlock", title: "A note just for you", hint: "Enter the code I sent you" }
+  ],
+  // Each friend's message, scrambled with their code (see tools/encrypt.mjs). Sample code: test
+  lock: window.NYE_LOCK || null,   // filled in by messages.js (made with the private messages editor)
+  speed: 1.25,          // 1 = exactly the Givingli recording; higher = slower
+};
+
+/* ===================================================================== */
+const $ = s => document.querySelector(s);
+const IMG = { back: 'img/env-back-gold.png', front: 'img/env-front.png', open: 'img/env-flap-open-gold.png', closed: 'img/env-flap-closed.png' };
+const stage = $('#stage'), track = $('#track');
+const R = document.documentElement.style;
+R.setProperty('--bg', CONFIG.background.color);
+R.setProperty('--paper', CONFIG.envelope.paper);
+R.setProperty('--shade', CONFIG.envelope.shade);
+R.setProperty('--lining', CONFIG.envelope.lining);
+if (CONFIG.background.image){
+  $('#bgimg').style.backgroundImage = `url(${CONFIG.background.image})`;
+  $('#grain').style.display = 'none';           // the photo brings its own paper texture
+}
+
+let L = {};            // layout numbers
+let state = 'intro';   // intro | sealed | opening | open
+let index = 0;
+let env, hero, slideEls = [];
+const N = CONFIG.slides.length;
+
+/* ---------- rendering ---------- */
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+function cardHTML(s, i){
+  if (s.type === 'unlock'){
+    return `<div class="gift lock"><div class="flip">
+      <div class="side front lock-front">
+        <svg class="lock-ico" viewBox="0 0 24 24" fill="none" stroke="#2f2f2f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <h3>${esc(s.title)}</h3><p>${esc(s.hint)}</p>
+        <input class="code" type="text" placeholder="Your code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your code">
+        <div class="lock-err" role="status"></div>
+      </div>
+      <div class="side back lock-back"><small>A note for</small><b class="for-name"></b></div>
+    </div></div>`;
+  }
+  if (s.type === 'gift'){
+    const art = s.art ? `<img src="${s.art}" alt="">` : `<div class="chip">GIFT ART</div>`;
+    return `<div class="gift"><div class="flip">
+      <div class="side front"><div class="g-art">${art}</div>
+        <div class="g-cap"><div class="g-kicker">${s.kicker}</div>
+        <div class="g-row"><span>${s.title}</span><span>${s.amount}</span></div></div></div>
+      <div class="side back"><div class="ph"><b>REVEAL</b><span>${s.reveal}</span></div></div>
+    </div></div>`;
+  }
+  const inner = s.image ? `<img src="${s.image}" alt="">`
+    : (s.title || s.text) ? `<div class="msg">${s.title ? `<h2>${esc(s.title)}</h2>` : ''}${s.text ? `<p>${esc(s.text)}</p>` : ''}</div>`
+    : `<div class="ph"><b>${s.label || 'CARD ' + (i+1)}</b><span>${s.note || ''}</span></div>`;
+  return `<div class="card" style="background:${s.bg || '#eee'}">${inner}</div>`;
+}
+
+// four-point star in gold foil, with a highlight that sweeps across it every few seconds (CSS: .star)
+const GOLD_STAR = '<span class="foil star" aria-hidden="true"></span>';
+function buildEnvelope(){
+  if (env) env.remove();
+  const E = CONFIG.envelope;
+  const seal = E.sealImage ? `<img src="${E.sealImage}" alt="">` : E.sealText === '✦' ? GOLD_STAR : E.sealText;
+  env = document.createElement('div');
+  env.id = 'env';
+  env.innerHTML = `
+    <img class="env-back" src="${IMG.back}" alt="">
+    <div class="env-flap">
+      <div class="face front"><img src="${IMG.closed}" alt=""><div class="seal">${seal}</div></div>
+      <div class="face back"><img src="${IMG.open}" alt=""></div>
+    </div>
+    <img class="env-front" src="${IMG.front}" alt="">`;
+  hero = document.createElement('div');
+  hero.id = 'hero';
+  hero.className = 'card';
+  hero.style.background = CONFIG.slides[0].bg || '#eee';
+  hero.innerHTML = $tmp(cardHTML(CONFIG.slides[0], 0)).innerHTML;
+  const clip = document.createElement('div'); clip.className = 'env-clip';
+  clip.appendChild(hero);
+  env.insertBefore(clip, env.querySelector('.env-front'));
+  stage.insertBefore(env, track);
+}
+function $tmp(html){ const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+
+function buildTrack(){
+  track.innerHTML = '';
+  slideEls = CONFIG.slides.map((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'slide';
+    el.innerHTML = cardHTML(s, i);
+    track.appendChild(el);
+    return el;
+  });
+  $('#dots').innerHTML = CONFIG.slides.map(() => '<i></i>').join('');
+}
+
+function fillSheet(){
+  $('#fromName').textContent = CONFIG.from.name;
+}
+
+/* ---------- layout ---------- */
+function layout(){
+  const W = stage.clientWidth, H = stage.clientHeight;
+  // bottom panel was designed on a 393px-wide phone; scale it with the screen so it looks the same on bigger phones
+  const wide = W >= 700;                                   // laptop / tablet: web layout
+  R.setProperty('--k', wide ? '1' : Math.min(1.2, Math.max(.9, W / 393)).toFixed(3));
+  // proportions measured from the Givingli reference screen
+  const sheetH = $('#sheet').offsetHeight;               // fixed by its content (CSS), same on every phone
+  const sheetTop = H - sheetH - (wide ? 32 : 0);         // on the web the bar floats 32px above the bottom
+  const counterTop = sheetTop - 25 - 23;                 // 25px above the sheet, 23px tall
+  const topY = Math.max(52, H * 0.105);
+  // sizing from the second Givingli reference: bigger card (75% wide), top at ~19% of the screen,
+  // a little envelope flap peeking above it; on shorter screens the card shrinks to keep its bottom clear
+  let cardTop, cw;
+  if (wide){
+    // web: the card is centred in the space above the bar, as tall as fits, and never wider than 380px
+    const top = Math.max(48, H * 0.08), avail = sheetTop - 64 - top;
+    cw = Math.min(380, avail / 1.4, W * 0.34);
+    cardTop = top + (avail - cw * 1.4) / 2;
+  } else {
+    cardTop = H * 0.188;
+    cw = Math.min(W * 0.75, (sheetTop - H * 0.095 - cardTop) / 1.4);   // ~80px clear above the sheet
+  }
+  const ch = cw * 1.4;
+  const cardCY = cardTop + ch / 2;
+  const envW = Math.min(W * 0.66, H * 0.33), envH = envW * 0.7656;   // proportions of the envelope artwork
+  // sit the envelope low enough that the card, at the top of its rise out of it, stays on screen
+  // (Safari's bars make the screen shorter; the 1.602 and .12 come from the card size and lift in openEnvelope)
+  const envCY = Math.min(H - envH / 2 - 90, Math.max(H * 0.55, H * 0.04 + H * 0.12 + envW * 1.602));
+  const SIDE = wide ? 0.84 : 0.79;                       // neighbouring cards shrink
+  const gap = wide ? Math.max(88, cw * 0.3) : W * 0.092; // room for the arrow buttons on the web
+  L = { W, H, cw, ch, cardCY, envW, envH, envCY, topY, counterTop, SIDE, wide, gap,
+        step: cw / 2 + gap + cw * SIDE / 2,
+        s0: (envW * 0.86) / cw };
+  // card inside the envelope: big, top just below the envelope's top edge, rest hidden below
+  L.h0 = ch * L.s0;
+  L.c0 = envH * 0.08 + L.h0 / 2;                 // card centre, envelope coords
+  L.rise = L.c0 + L.h0 / 2 + envH * 0.02;        // lift until its bottom clears the envelope
+  R.setProperty('--cw', cw + 'px'); R.setProperty('--ch', ch + 'px');
+
+  $('#counter').style.top = counterTop + 'px';
+  $('#hint').style.top = Math.min(Math.max(H * 0.78, envCY + envH / 2 + 14), (window.innerHeight || H) - 110) + 'px';
+  // arrows sit in the gap between the card and its neighbours
+  $('#prev').style.left = (W / 2 - cw / 2 - L.gap / 2 - 26) + 'px';
+  $('#next').style.left = (W / 2 + cw / 2 + L.gap / 2 - 26) + 'px';
+  $('#prev').style.top = $('#next').style.top = (cardCY - 26) + 'px';
+  if (letterOpen) placeLetter();
+
+  if (env){
+    Object.assign(env.style, { width: envW + 'px', height: envH + 'px',
+      left: (W - envW) / 2 + 'px', top: (envCY - envH / 2) + 'px' });
+    if (state === 'open') env.style.transform = envRest();
+  }
+  if (hero && hero.parentNode && hero.parentNode.className === 'env-clip'){
+    Object.assign(hero.style, { left: (envW - cw) / 2 + 'px', top: (envH * 4 + L.c0 - ch / 2) + 'px' });
+    if (state !== 'opening') hero.style.transform = `translateY(0) scale(${L.s0})`;
+  }
+  slideEls.forEach((el, i) => {
+    el.style.left = (W / 2 - cw / 2 + i * L.step) + 'px';
+    el.style.top  = (cardCY - ch / 2) + 'px';
+  });
+  if (state === 'open') setTrack(0, false);
+}
+// where the envelope rests behind the cards once opened
+function envRest(){
+  const S = (L.cw * 1.08) / L.envW;                       // envelope ends ~1.08x the card's width
+  // the open flap's point sits just inside the card's left edge, peeking ~14% of a card-width above it
+  const tipX = L.W / 2 - L.cw / 2 + L.cw * 0.04;
+  const tipY = L.cardCY - L.ch / 2 - L.cw * 0.14;
+  const cy = tipY + L.envH * S * (0.5 + 0.5624);
+  return `translate(${tipX - L.W / 2}px, ${cy - L.envCY}px) scale(${S})`;
+}
+
+/* ---------- intro ---------- */
+async function intro(){
+  state = 'intro';
+  index = 0;
+  resetUI();
+  buildEnvelope(); buildTrack(); layout();
+  track.style.visibility = 'hidden';
+  // traced from the recording: shoots up from below, overshoots ~15% of the screen, glides back down
+  const T = CONFIG.speed;
+  const a = env.animate([
+    { transform: `translateY(${L.H - L.envCY + L.envH}px)`, easing: 'cubic-bezier(.15,.7,.3,1)' },
+    { transform: `translateY(${-L.H * 0.15}px)`, offset: .55, easing: 'cubic-bezier(.45,0,.3,1)' },
+    { transform: 'none' }
+  ], { duration: 760 * T });
+  env.animate([{ rotate: '5deg' }, { rotate: '0deg' }], { duration: 260 * T, easing: 'cubic-bezier(.2,.6,.3,1)' });
+  await a.finished;
+  state = 'sealed';
+  armScrollOpen();
+  $('#hint').animate([{ opacity: 0, transform: 'translate(-50%, 12px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }],
+    { duration: 400, easing: 'ease-out', fill: 'forwards' });
+}
+
+function resetUI(){
+  ['#counter','#sheet','#hint'].forEach(s => $(s).getAnimations().forEach(a => a.cancel()));
+  stage.classList.remove('open');
+  document.querySelectorAll('.nav').forEach(n => n.classList.remove('show'));
+  $('#hint').style.opacity = 0;
+  if (hero && hero.parentNode === stage) hero.remove();
+}
+
+/* ---------- open ---------- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// phones: let the first swipe up scroll the page (so Safari hides its bars), and open the envelope as it scrolls
+const SCROLL_OPEN = matchMedia('(max-width: 699.98px) and (hover: none)').matches;
+function armScrollOpen(){ stage.classList.toggle('scrollopen', SCROLL_OPEN && state === 'sealed' && scrollY < 10); }
+addEventListener('scroll', () => { if (SCROLL_OPEN && state === 'sealed' && scrollY > 30) openEnvelope(); }, { passive: true });
+
+async function openEnvelope(){
+  if (state !== 'sealed') return;
+  state = 'opening';
+  stage.classList.remove('scrollopen');
+  $('#hint').getAnimations().forEach(x => x.cancel());
+  $('#hint').animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%, 10px)' }], { duration: 200, fill: 'forwards' });
+
+  // Times below are traced from the Givingli recording (ms from the start of the opening), scaled by CONFIG.speed.
+  const T = CONFIG.speed, H = L.H, s0 = L.s0;
+  const cur = getComputedStyle(env).transform;
+  env.style.transform = '';
+  const envUp = -H * 0.12;
+
+  // 1. flap swings open toward you (fast) and stays up, lining showing
+  const flap = env.querySelector('.env-flap');
+  const fa = flap.animate([
+    { transform: 'perspective(1100px) rotateX(0deg)' },
+    { transform: 'perspective(1100px) rotateX(180deg)' }
+  ], { duration: 200 * T, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' });
+  // the flap is exactly upright 39% of the way through its swing (that easing curve): tuck it behind the card then,
+  // and hide the seal, which Safari otherwise keeps drawing on top of the open flap
+  setTimeout(() => { flap.style.zIndex = 2; const sl = flap.querySelector('.seal'); if (sl) sl.style.visibility = 'hidden'; }, 78 * T);
+  // (no wait: like the recording, the card and envelope start moving the instant it opens)
+
+  // 2. envelope lifts while the card shoots up out of it, decelerating; card ends with its bottom at the envelope's top edge
+  const er = env.animate([{ transform: cur === 'none' ? 'none' : cur }, { transform: `translateY(${envUp}px)` }],
+    { duration: 450 * T, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
+  const cr = hero.animate([
+    { transform: `translateY(0) scale(${s0})` },
+    { transform: `translateY(${-L.rise}px) scale(${s0})` }
+  ], { duration: 390 * T, delay: 60 * T, easing: 'cubic-bezier(.25,.65,.3,1)', fill: 'forwards' });
+  await Promise.all([er.finished, cr.finished, fa.finished]);
+  er.commitStyles(); er.cancel();
+
+  // 3. move the card from the envelope's layer onto the stage (same spot on screen) so it can come down in front
+  hero.getAnimations().forEach(x => { x.commitStyles(); x.cancel(); });
+  stage.insertBefore(hero, track);
+  hero.style.zIndex = 4;
+  hero.style.left = (L.W - L.cw) / 2 + 'px';
+  const heroTop = L.envCY - L.envH / 2 + envUp + L.c0 - L.ch / 2;
+  hero.style.top = heroTop + 'px';
+  hero.style.transform = `translateY(${-L.rise}px) scale(${s0})`;
+
+  // 4. no pause: card starts drifting down at once and speeds into place, growing;
+  //    the envelope starts sliding back-left a beat later, open flap and all
+  const dy = L.cardCY - (heroTop + L.ch / 2);
+  const h = hero.animate([
+    { transform: `translateY(${-L.rise}px) scale(${s0})` },
+    { transform: `translateY(${dy}px) scale(1)` }
+  ], { duration: 650 * T, delay: 50 * T, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+  const e = env.animate([{ transform: `translateY(${envUp}px)` }, { transform: envRest() }],
+    { duration: 570 * T, delay: 130 * T, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+  setTimeout(showUI, 480 * T);
+  await Promise.all([h.finished, e.finished]);
+  e.commitStyles(); e.cancel();
+
+  // 5. hand off to the carousel
+  state = 'open';
+  stage.classList.add('open');
+  setTrack(0, false);
+  track.style.visibility = 'visible';
+  hero.remove();
+  slideEls.forEach((el, i) => {
+    if (i) el.animate([{ opacity: 0, translate: '60px 0' }, { opacity: 1, translate: '0 0' }],
+      { duration: 420, delay: 30 * i, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+  });
+  updateMeta();
+}
+
+function showUI(){
+  if (L.wide) document.querySelectorAll('.nav').forEach(n => n.classList.add('show'));
+  $('#sheet').animate([{ transform: L.wide ? 'translateY(calc(100% + 96px))' : 'translateY(calc(100% + 48px))' }, { transform: 'translateY(0)' }],
+    { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' });
+  $('#counter').animate([{ opacity: 0, transform: 'translate(-50%, 8px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }],
+    { duration: 380, delay: 160, easing: 'ease-out', fill: 'forwards' });
+  updateMeta();
+}
+
+/* ---------- carousel ---------- */
+function setTrack(dx, animate){
+  const tr = animate ? 'transform .42s cubic-bezier(.2,.85,.25,1)' : 'none';
+  // move each card itself (not a moving strip with shrinking cards inside it): nested transforms made Safari paint ghost copies of cards
+  track.style.transition = 'none';
+  track.style.transform = 'none';
+  const x = -index * L.step + dx;
+  slideEls.forEach((el, i) => {
+    const d = Math.min(1, Math.abs((i - index) * L.step + dx) / L.step);
+    el.style.transition = tr;
+    el.style.transform = `translate3d(${x}px, 0, 0) scale(${1 - (1 - L.SIDE) * d})`;
+  });
+}
+function go(i){
+  const ni = Math.max(0, Math.min(N - 1, i));
+  if (ni !== index){ index = ni; updateMeta(); }
+  setTrack(0, true);
+}
+function updateMeta(){
+  $('#counter').textContent = `${index + 1} of ${N}`;
+  [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i === index));
+  const isLock = CONFIG.slides[index].type === 'unlock';
+  $('#panelCard').classList.toggle('hidden', isLock);
+  $('#panelLock').classList.toggle('hidden', !isLock);
+  $('#unlockBtn span').textContent = note ? 'Read my message' : 'Unlock';
+  $('#prev').classList.toggle('off', index === 0);
+  $('#next').classList.toggle('off', index === N - 1);
+}
+$('#prev').onclick = () => go(index - 1);
+$('#next').onclick = () => go(index + 1);
+// a mouse gets "click to open"; a phone keeps "swipe up"
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#hint .pill').textContent = 'click to open';
+
+/* ---------- gestures ---------- */
+let drag = null;
+stage.addEventListener('pointerdown', ev => {
+  if (ev.target.closest('.ui, input')) return;
+  if (state !== 'sealed' && state !== 'open') return;
+  drag = { x: ev.clientX, y: ev.clientY, t: performance.now(), dx: 0, dy: 0, moved: false, target: ev.target };
+  stage.classList.add('dragging');
+  stage.setPointerCapture(ev.pointerId);
+});
+stage.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  drag.dx = ev.clientX - drag.x; drag.dy = ev.clientY - drag.y;
+  if (Math.hypot(drag.dx, drag.dy) > 6) drag.moved = true;
+  if (state === 'sealed'){
+    const up = Math.min(0, drag.dy);
+    const pull = -Math.pow(-up, .82);                     // rubber-band
+    env.style.transform = `translateY(${pull * .5}px) scale(${1 + Math.min(.04, -up / 3000)})`;
+  } else if (state === 'open'){
+    let dx = drag.dx;
+    if ((index === 0 && dx > 0) || (index === N - 1 && dx < 0)) dx *= .32;
+    setTrack(dx, false);
+  }
+});
+function endDrag(){
+  if (!drag) return;
+  const d = drag; drag = null;
+  stage.classList.remove('dragging');
+  const v = (state === 'sealed' ? d.dy : d.dx) / Math.max(1, performance.now() - d.t);
+  if (state === 'sealed'){
+    if (!d.moved || d.dy < -60 || v < -0.45) openEnvelope();
+    else env.animate([{ transform: getComputedStyle(env).transform }, { transform: 'none' }],
+      { duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)' }), env.style.transform = '';
+  } else if (state === 'open'){
+    if (!d.moved){
+      // tap on a peeking card → go to it
+      const s = d.target.closest('.slide');
+      if (s){ const i = slideEls.indexOf(s); if (i !== index) return go(i);
+        if (note && CONFIG.slides[i].type === 'unlock') return openLetter(); }
+      return setTrack(0, true);
+    }
+    if (d.dx < -L.step * .22 || v < -0.4) go(index + 1);
+    else if (d.dx > L.step * .22 || v > 0.4) go(index - 1);
+    else setTrack(0, true);
+  }
+}
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+
+document.addEventListener('keydown', e => {
+  if (e.target.matches && e.target.matches('input')){ if (e.key === 'Enter') unlock(); return; }
+  if (letterOpen) { if (e.key === 'Escape') closeLetter(); return; }
+  if (state === 'sealed' && (e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Enter')) openEnvelope();
+  if (state === 'open' && e.key === 'ArrowRight') go(index + 1);
+  if (state === 'open' && e.key === 'ArrowLeft') go(index - 1);
+});
+
+/* ---------- buttons ---------- */
+function toast(msg){
+  const t = $('#toast'); t.innerHTML = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1900);
+}
+document.querySelectorAll('[data-act="replay"]').forEach(b => b.onclick = () => {
+  if (state !== 'open') return;
+  note = null; letterOpen = false;
+  const lt = $('#letter'); lt.getAnimations({ subtree: true }).forEach(a => a.cancel()); lt.style.display = 'none';
+  scrim.getAnimations().forEach(a => a.cancel()); scrim.style.display = 'none';
+  intro();
+});
+/* ---------- locked note ---------- */
+let note = null, letterOpen = false, busy = false;
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function openNote(code){
+  const L0 = CONFIG.lock, subtle = crypto && crypto.subtle;
+  if (!subtle || !L0 || !L0.entries.length) return null;
+  const base = await subtle.importKey('raw', new TextEncoder().encode(code.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+  const key = await subtle.deriveKey({ name: 'PBKDF2', salt: unb64(L0.salt), iterations: 250000, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  for (const e of L0.entries){
+    try {
+      const pt = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(e.i) }, key, unb64(e.d));
+      return JSON.parse(new TextDecoder().decode(pt));
+    } catch (_) { /* not this one */ }
+  }
+  return null;
+}
+const lockSlide = () => slideEls.find((el, i) => CONFIG.slides[i].type === 'unlock');
+
+async function unlock(){
+  if (busy || state !== 'open') return;
+  const slide = lockSlide(); if (!slide) return;
+  if (note) return openLetter();
+  const gi = CONFIG.slides.findIndex(x => x.type === 'unlock');
+  if (index !== gi) return go(gi);
+  const input = slide.querySelector('.code'), err = slide.querySelector('.lock-err');
+  const code = input.value;
+  const fail = msg => {
+    err.textContent = msg;
+    const c = slide.querySelector('.gift'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+  };
+  if (!code.trim()) { input.focus(); return fail('Type the code I sent you'); }
+  busy = true; err.textContent = '';
+  $('#unlockBtn span').textContent = 'Unlocking…';
+  const m = await openNote(code).catch(() => null);
+  busy = false;
+  if (!m) { updateMeta(); return fail("Hmm, that's not it. Try again?"); }
+  note = m;
+  input.blur();
+  slide.querySelector('.for-name').textContent = m.name || '';
+  fillLetter(m);
+  updateMeta();
+  slide.querySelector('.gift').classList.add('flipped');       // flip (same flip as before)
+  goldBurst();
+  await wait(750);
+  openLetter();
+}
+
+function fillLetter(m){
+  $('#coverName').textContent = m.name || '';
+  const body = $('#letterBody');
+  body.innerHTML = '';
+  const add = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; el.textContent = text; body.appendChild(el); return el; };
+  if (m.name) add('div', 'to', 'To: ' + m.name);
+  if (m.title) add('h1', '', m.title);
+  (m.paragraphs || []).forEach(t => add('p', '', t));
+  if (m.signoff) add('p', 'signoff', m.signoff);
+  const r = add('button', 'btn dark', 'Replay');
+  r.onclick = () => document.querySelector('#panelLock [data-act="replay"]').click();
+}
+
+// card rect, in stage coordinates
+function cardRect(){
+  const c = lockSlide().querySelector('.gift').getBoundingClientRect(), st = stage.getBoundingClientRect();
+  return { left: c.left - st.left, top: c.top - st.top, width: c.width, height: c.height };
+}
+// a burst of champagne-gold stars and dots from the card as it flips
+function goldBurst(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = cardRect();
+  const box = document.createElement('div'); box.id = 'burst'; stage.appendChild(box);
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = Math.max(r.width, r.height) / 2;
+  const anims = [];
+  for (let k = 0; k < 40; k++){
+    const star = Math.random() < .65, el = document.createElement('span');
+    const size = star ? 12 + Math.random() * 16 : 5 + Math.random() * 5;
+    el.innerHTML = `<span class="foil ${star ? 'star' : 'dot'}"></span>`;
+    Object.assign(el.style, { width: size + 'px', height: size + 'px' });
+    box.appendChild(el);
+    const ang = Math.random() * Math.PI * 2;
+    const x0 = cx + Math.cos(ang) * R * .5 * Math.random(), y0 = cy + Math.sin(ang) * R * .6 * Math.random();
+    const dist = R * (.8 + Math.random() * .8);
+    const x1 = cx + Math.cos(ang) * dist, y1 = cy + Math.sin(ang) * dist + 30;
+    const rot = (Math.random() - .5) * 220;
+    anims.push(el.animate([
+      { transform: `translate(${x0 - size/2}px, ${y0 - size/2}px) scale(.2) rotate(0deg)`, opacity: 0 },
+      { transform: `translate(${(x0 + x1)/2 - size/2}px, ${(y0 + y1)/2 - size/2 - 20}px) scale(1.1) rotate(${rot/2}deg)`, opacity: 1, offset: .35 },
+      { transform: `translate(${x1 - size/2}px, ${y1 - size/2}px) scale(.6) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: 1000 + Math.random() * 600, delay: Math.random() * 180, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }).finished);
+  }
+  Promise.all(anims).then(() => box.remove());
+}
+
+// where the open letter sits: the whole screen on a phone, a centred page on the web
+function letterBox(){
+  if (!L.wide) return { left: '0px', top: '0px', width: L.W + 'px', height: L.H + 'px', borderRadius: '0px' };
+  const w = Math.min(680, L.W - 64), h = L.H - 72;
+  return { left: (L.W - w) / 2 + 'px', top: '36px', width: w + 'px', height: h + 'px', borderRadius: '22px' };
+}
+function placeLetter(){ Object.assign($('#letter').style, letterBox()); }
+const scrim = $('#scrim');
+function showScrim(on){
+  if (!L.wide) return;
+  scrim.getAnimations().forEach(a => a.cancel());
+  scrim.style.display = 'block';
+  scrim.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: on ? 450 : 380, fill: 'forwards', easing: 'ease' })
+    .finished.then(() => { if (!on) scrim.style.display = 'none'; });
+}
+scrim.onclick = () => closeLetter();
+async function openLetter(){
+  if (letterOpen) return;
+  letterOpen = true;
+  const lt = $('#letter'), r = cardRect(), rad = getComputedStyle(lockSlide().querySelector('.side')).borderRadius;
+  const scroll = lt.querySelector('.letter-scroll'), cover = lt.querySelector('.letter-cover'), x = $('#letterClose');
+  scroll.scrollTop = 0;
+  Object.assign(lt.style, { display: 'block' }, letterBox());
+  showScrim(true);
+  const from = { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad };
+  const to = letterBox();
+  const T = 650;
+  const g = lt.animate([from, to], { duration: T, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T * .5, delay: T * .25, fill: 'both' });
+  scroll.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 420, delay: T * .6, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+  x.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }],
+    { duration: 300, delay: T * .8, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'both' });
+  await g.finished;
+}
+async function closeLetter(){
+  if (!letterOpen) return;
+  const lt = $('#letter'), r = cardRect(), rad = getComputedStyle(lockSlide().querySelector('.side')).borderRadius;
+  const scroll = lt.querySelector('.letter-scroll'), cover = lt.querySelector('.letter-cover'), x = $('#letterClose');
+  [scroll, cover, x].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  x.style.opacity = 0;
+  scroll.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
+  cover.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, delay: 200, fill: 'forwards' });
+  showScrim(false);
+  await lt.animate([
+    letterBox(),
+    { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad }
+  ], { duration: 560, delay: 120, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished;
+  [lt, scroll, cover].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  lt.style.display = 'none';
+  letterOpen = false;
+}
+$('#unlockBtn').onclick = unlock;
+$('#letterClose').onclick = closeLetter;
+
+// the phone keyboard resizes the screen: don't re-lay the cards out under the reader's thumb
+window.addEventListener('resize', () => { if (!(document.activeElement && document.activeElement.matches('input'))) layout(); });
+document.addEventListener('focusout', () => setTimeout(() => layout(), 300));
+
+/* ---------- go ---------- */
+fillSheet();
+// wait for the envelope artwork so the entrance never plays with blank pieces
+Promise.all([...Object.values(IMG), ...CONFIG.slides.map(x => x.image || x.art).filter(Boolean), CONFIG.background.image].filter(Boolean).map(src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); }))
+  .then(intro);
+</script>
+</body>
+</html>
